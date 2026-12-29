@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html><head>
+<title>Agro Inventory</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07853a">
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff}
+iframe{width:100%;height:100%;border:0;display:block}
+nav{position:fixed;left:0;right:0;bottom:0;height:78px;background:#fff;display:flex;gap:4px;padding:8px 8px 12px;box-shadow:0 -3px 18px #0002;z-index:99}
+nav button{flex:1;border:0;background:transparent;color:#26332a;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px}
+nav svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{background:#064e2b;color:#fff;font-weight:bold}
+</style></head>
+<body>
+<iframe id="app" src="shop11.html"></iframe>
+<nav>
+<button class="on" onclick="go('Home',this)"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
+<button onclick="go('Stock',this)"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>Stock</button>
+<button onclick="go('Add',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>+ Add</button>
+<button onclick="go('Sales',this)"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>Sales</button>
+<button onclick="go('Account',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Account</button>
+</nav>
+<script>
+function go(word,btn){
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("on"));
+btn.classList.add("on");
+let d=document.getElementById("app").contentDocument;
+let all=[...d.querySelectorAll("button,a,div,span")];
+let found=all.filter(e=>{
+let t=(e.textContent||"").trim().replace(/\s+/g," ");
+return t===word||t==="+ "+word||t==="+"+word;
+}).sort((a,b)=>a.textContent.length-b.textContent.length)[0];
+if(found)found.click();
+}
+</script>
+</body></html>
