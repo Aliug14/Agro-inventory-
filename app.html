@@ -1,0 +1,114 @@
+import React,{useState} from 'react';
+import {View,Text,TextInput,TouchableOpacity,ScrollView,StyleSheet,Alert,Share} from 'react-native';
+import {Ionicons} from '@expo/vector-icons';
+const COUNTRIES=[{name:'Uganda',code:'+256',short:'UG'},{name:'Kenya',code:'+254',short:'KE'},{name:'Tanzania',code:'+255',short:'TZ'},{name:'Rwanda',code:'+250',short:'RW'}];
+export default function App(){
+ const [user,setUser]=useState(null); const [authMode,setAuthMode]=useState('signin'); const [role,setRole]=useState('worker');
+ const [showPass,setShowPass]=useState(false); const [showConfirm,setShowConfirm]=useState(false); const [showNew,setShowNew]=useState(false);
+ const [country,setCountry]=useState(COUNTRIES[0]); const [showCountries,setShowCountries]=useState(false);
+ const [accounts,setAccounts]=useState([{name:'Shop Owner',email:'owner@agro.com',phone:'+256700000000',password:'1234',role:'owner',shopCode:'AGRO-1234',shopName:'Agro Shop'}]);
+ const [auth,setAuth]=useState({name:'',email:'',phone:'',password:'',confirm:'',shopCode:'',shopName:''});
+ const [otpData,setOtpData]=useState({phone:'',code:'',expiresAt:0}); const [otpInput,setOtpInput]=useState(''); const [newPassword,setNewPassword]=useState('');
+ const [tab,setTab]=useState('home');
+ const [products,setProducts]=useState([
+  {id:1,name:'Maize Seeds 2kg',cat:'Seeds',buy:8000,sell:12000,qty:20,expiry:'2027-06-01'},
+  {id:2,name:'Weed Master 1L',cat:'Herbicide',buy:18000,sell:25000,qty:10,expiry:'2027-12-01'},
+  {id:3,name:'NPK Fertilizer 50kg',cat:'Fertilizer',buy:120000,sell:145000,qty:8,expiry:'2027-12-01'},
+  {id:4,name:'Beans Seeds 5kg',cat:'Seeds',buy:15000,sell:22000,qty:15,expiry:'2027-06-01'},
+ ]);
+ const [sales,setSales]=useState([]); const [priceHistory,setPriceHistory]=useState([]); const [receipt,setReceipt]=useState(null);
+ const [search,setSearch]=useState(''); const [editId,setEditId]=useState(null);
+ const [form,setForm]=useState({name:'',cat:'',buy:'',sell:'',qty:'',expiry:''});
+ const isOwner=user?.role==='owner';
+ const fullPhone=()=>{let p=auth.phone.trim().replace(/\s/g,'');if(p.startsWith('0'))p=p.substring(1);if(p.startsWith('+'))return p;return country.code+p;};
+ const goBack=()=>{setEditId(null);setForm({name:'',cat:'',buy:'',sell:'',qty:'',expiry:''});setTab('stock');};
+
+ const passwordField=(label,placeholder,value,onChange,show,setShow)=>(
+  <View key={label}>
+   <Text style={styles.label}>{label}</Text>
+   <View style={styles.passBox}>
+    <TextInput style={styles.passInput} placeholder={placeholder} placeholderTextColor="#333" secureTextEntry={!show} value={value} onChangeText={onChange} autoCapitalize="none"/>
+    <TouchableOpacity style={styles.eyeBtn} onPress={()=>setShow(!show)}>
+     <Ionicons name={show?'eye-off':'eye'} size={26} color="#145a22"/>
+    </TouchableOpacity>
+   </View>
+  </View>
+ );
+
+ const phoneInput=()=>(
+  <View>
+   <Text style={styles.label}>Phone Number</Text>
+   <View style={{flexDirection:'row',gap:8}}>
+    <TouchableOpacity style={styles.countryBtn} onPress={()=>setShowCountries(!showCountries)}><Text style={styles.bold}>{country.short} {country.code}</Text><Ionicons name="chevron-down" size={18} color="#145a22"/></TouchableOpacity>
+    <TextInput style={[styles.input,{flex:1}]} placeholder="700 000 000" placeholderTextColor="#333" keyboardType="phone-pad" value={auth.phone} onChangeText={t=>setAuth({...auth,phone:t})}/>
+   </View>
+   {showCountries&&<View style={styles.countryList}>{COUNTRIES.map(c=>(<TouchableOpacity key={c.code} style={styles.countryItem} onPress={()=>{setCountry(c);setShowCountries(false);}}><Text style={[styles.bold,{width:40}]}>{c.short}</Text><Text style={[styles.bold,{flex:1}]}>{c.name}</Text><Text style={styles.bold}>{c.code}</Text></TouchableOpacity>))}</View>}
+   <Text style={{color:'#145a22',fontWeight:'bold',marginBottom:10}}>{country.short} {fullPhone()}</Text>
+  </View>
+ );
+
+ const createAccount=()=>{const phone=fullPhone();if(!auth.name||!auth.email||!auth.phone||!auth.password)return Alert.alert('Fill all');if(auth.password!==auth.confirm)return Alert.alert('Passwords do not match');if(accounts.find(a=>a.email===auth.email||a.phone===phone))return Alert.alert('Email or phone already used');let shopCode='',shopName='';if(role==='owner'){if(!auth.shopName)return Alert.alert('Enter shop name');shopCode='AGRO-'+Math.floor(1000+Math.random()*9000);shopName=auth.shopName;}else{const shop=accounts.find(a=>a.shopCode===auth.shopCode.trim().toUpperCase()&&a.role==='owner');if(!shop)return Alert.alert('Wrong Shop Code');shopCode=shop.shopCode;shopName=shop.shopName;}const u={name:auth.name,email:auth.email,phone,password:auth.password,role,shopCode,shopName};setAccounts([...accounts,u]);setUser(u);Alert.alert('Welcome',shopName+'\nShop Code: '+shopCode);};
+ const signIn=()=>{const phone=fullPhone();const f=accounts.find(a=>(a.email===auth.email||a.phone===phone)&&a.password===auth.password);if(!f)return Alert.alert('Wrong email/phone or password');setUser(f);};
+ const sendOtp=()=>{const phone=fullPhone();if(!accounts.find(a=>a.phone===phone))return Alert.alert('No account with '+phone);const code=String(Math.floor(100000+Math.random()*900000));setOtpData({phone,code,expiresAt:Date.now()+30*60*1000});setAuthMode('otp');Alert.alert('SMS Code','Code: '+code+'\nExpires in 30 minutes');};
+ const verifyOtp=()=>{if(Date.now()>otpData.expiresAt)return Alert.alert('Code expired');if(otpInput!==otpData.code)return Alert.alert('Wrong code');setAccounts(accounts.map(a=>a.phone===otpData.phone?{...a,password:newPassword}:a));setAuthMode('signin');Alert.alert('Success','Password changed');};
+ const totalValue=products.reduce((a,p)=>a+p.sell*p.qty,0); const totalSales=sales.reduce((a,s)=>a+s.total,0);
+ const lowStock=products.filter(p=>p.qty<=5); const workers=accounts.filter(a=>a.shopCode===user?.shopCode);
+ const saveProduct=()=>{if(!form.name||!form.sell||!form.qty)return Alert.alert('Fill name, selling price and qty');if(editId){const old=products.find(p=>p.id===editId);const data={name:form.name,cat:form.cat,buy:isOwner?(+form.buy||0):old.buy,sell:+form.sell,qty:+form.qty,expiry:form.expiry};if(old.sell!==data.sell)setPriceHistory([{id:Date.now(),product:old.name,oldPrice:old.sell,newPrice:data.sell,changedBy:user.name,date:new Date().toLocaleString()},...priceHistory]);setProducts(products.map(p=>p.id===editId?{...p,...data}:p));Alert.alert('Updated');}else{setProducts([...products,{id:Date.now(),name:form.name,cat:form.cat,buy:isOwner?(+form.buy||0):0,sell:+form.sell,qty:+form.qty,expiry:form.expiry}]);Alert.alert('Product added');}goBack();};
+ const startEdit=(p)=>{setEditId(p.id);setForm({name:p.name,cat:p.cat,buy:String(p.buy),sell:String(p.sell),qty:String(p.qty),expiry:p.expiry});setTab('add');};
+ const sellProduct=(p)=>{if(p.qty<=0)return Alert.alert('Out of stock');setProducts(products.map(x=>x.id===p.id?{...x,qty:x.qty-1}:x));const sale={id:Date.now(),name:p.name,total:p.sell,soldBy:user.name,date:new Date().toLocaleString()};setSales([sale,...sales]);setReceipt(sale);};
+ const receiptText=(s)=>`      ${user.shopName}\n         Agro Shop\n------------------------\nDate: ${s.date}\nSold by: ${s.soldBy}\n------------------------\n${s.name}\n1 x UGX ${s.total.toLocaleString()}\n------------------------\nTOTAL: UGX ${s.total.toLocaleString()}\nThank you for buying`;
+ const printReceipt=async(s)=>{try{await Share.share({message:receiptText(s)});}catch(e){Alert.alert('Receipt',receiptText(s));}};
+
+ if(!user)return(<ScrollView contentContainerStyle={styles.authContainer} keyboardShouldPersistTaps="handled">
+  <View style={styles.logo}><Ionicons name="leaf" size={42} color="#ffffff"/></View>
+  <Text style={styles.authTitle}>Agro Inventory</Text>
+  <Text style={{fontWeight:'bold',marginBottom:20,textAlign:'center'}}>{authMode==='signin'?'Sign in to continue':authMode==='signup'?'Create account':authMode==='forgot'?'Forgot Password':'Enter SMS Code'}</Text>
+  {(authMode==='signin'||authMode==='signup')&&<>
+   {authMode==='signup'&&<><Text style={styles.label}>I am:</Text><View style={{flexDirection:'row',gap:8,marginBottom:12}}><TouchableOpacity onPress={()=>setRole('owner')} style={[styles.roleBtn,role==='owner'&&styles.roleActive]}><Ionicons name="briefcase" size={22} color={role==='owner'?'#fff':'#145a22'}/><Text style={{fontWeight:'bold',color:role==='owner'?'#fff':'#000'}}>OWNER</Text></TouchableOpacity><TouchableOpacity onPress={()=>setRole('worker')} style={[styles.roleBtn,role==='worker'&&styles.roleActive]}><Ionicons name="person" size={22} color={role==='worker'?'#fff':'#145a22'}/><Text style={{fontWeight:'bold',color:role==='worker'?'#fff':'#000'}}>WORKER</Text></TouchableOpacity></View>
+   <Text style={styles.label}>Full Name</Text><TextInput style={styles.input} placeholder="Full name" placeholderTextColor="#333" value={auth.name} onChangeText={t=>setAuth({...auth,name:t})}/>
+   {role==='owner'?<><Text style={styles.label}>Shop Name</Text><TextInput style={styles.input} placeholder="Shop name" placeholderTextColor="#333" value={auth.shopName} onChangeText={t=>setAuth({...auth,shopName:t})}/></>:<><Text style={styles.label}>Shop Code</Text><TextInput style={styles.input} placeholder="AGRO-1234" placeholderTextColor="#333" autoCapitalize="characters" value={auth.shopCode} onChangeText={t=>setAuth({...auth,shopCode:t})}/></>}</>}
+   <Text style={styles.label}>Email</Text><TextInput style={styles.input} placeholder="name@gmail.com" placeholderTextColor="#333" keyboardType="email-address" autoCapitalize="none" value={auth.email} onChangeText={t=>setAuth({...auth,email:t})}/>
+   {phoneInput()}
+   {passwordField('Password','Enter password',auth.password,t=>setAuth({...auth,password:t}),showPass,setShowPass)}
+   {authMode==='signup'&&passwordField('Confirm Password','Confirm password',auth.confirm,t=>setAuth({...auth,confirm:t}),showConfirm,setShowConfirm)}
+   <TouchableOpacity style={styles.mainBtn} onPress={authMode==='signin'?signIn:createAccount}><Text style={{color:'#fff',fontWeight:'bold'}}>{authMode==='signin'?'SIGN IN':'CREATE ACCOUNT'}</Text></TouchableOpacity>
+   {authMode==='signin'&&<TouchableOpacity onPress={()=>setAuthMode('forgot')} style={{marginTop:16,alignItems:'center'}}><Text style={{color:'#d32f2f',fontWeight:'bold'}}>Forgot Password?</Text></TouchableOpacity>}
+   <TouchableOpacity onPress={()=>setAuthMode(authMode==='signin'?'signup':'signin')} style={{marginTop:16,alignItems:'center'}}><Text style={styles.link}>{authMode==='signin'?"Don't have account? Create Account":'Already have account? Sign In'}</Text></TouchableOpacity>
+  </>}
+  {authMode==='forgot'&&<><TouchableOpacity style={styles.backBtn} onPress={()=>setAuthMode('signin')}><Ionicons name="arrow-back" size={20} color="#145a22"/><Text style={styles.backText}>Back</Text></TouchableOpacity>{phoneInput()}<TouchableOpacity style={styles.mainBtn} onPress={sendOtp}><Text style={{color:'#fff',fontWeight:'bold'}}>SEND SMS CODE</Text></TouchableOpacity></>}
+  {authMode==='otp'&&<><TouchableOpacity style={styles.backBtn} onPress={()=>setAuthMode('forgot')}><Ionicons name="arrow-back" size={20} color="#145a22"/><Text style={styles.backText}>Back</Text></TouchableOpacity><Text style={styles.label}>SMS Code</Text><TextInput style={styles.input} placeholder="123456" placeholderTextColor="#333" keyboardType="numeric" value={otpInput} onChangeText={setOtpInput}/>{passwordField('New Password','New password',newPassword,setNewPassword,showNew,setShowNew)}<TouchableOpacity style={styles.mainBtn} onPress={verifyOtp}><Text style={{color:'#fff',fontWeight:'bold'}}>CHANGE PASSWORD</Text></TouchableOpacity></>}
+ </ScrollView>);
+
+ return(<View style={styles.container}>
+  <View style={styles.header}><Text style={styles.welcome}>{isOwner?'OWNER':'WORKER'} - {user.shopName}</Text><Text style={styles.userName}>{user.name}</Text><Text style={styles.userInfo}>Email: {user.email}</Text><Text style={styles.userInfo}>Phone: {user.phone} | Shop: {user.shopCode}</Text></View>
+  {receipt&&<View style={styles.receiptBox}><Text style={{fontWeight:'bold'}}>{receiptText(receipt)}</Text><View style={styles.row}><TouchableOpacity style={styles.sellBtn} onPress={()=>printReceipt(receipt)}><Ionicons name="print" size={20} color="#fff"/><Text style={{color:'#fff',fontWeight:'bold'}}>PRINT RECEIPT</Text></TouchableOpacity><TouchableOpacity style={styles.delBtn} onPress={()=>setReceipt(null)}><Text style={{color:'#fff',fontWeight:'bold'}}>Close</Text></TouchableOpacity></View></View>}
+  <ScrollView style={{flex:1,padding:15}} keyboardShouldPersistTaps="handled">
+   {tab==='home'&&<View><View style={styles.row}><View style={styles.card}><Text style={styles.num}>{products.length}</Text><Text style={styles.bold}>Products</Text></View><View style={styles.card}><Text style={styles.num}>{lowStock.length}</Text><Text style={styles.bold}>Low Stock</Text></View></View><View style={styles.bigCard}><Text style={{color:'#fff',fontWeight:'bold'}}>Stock Value</Text><Text style={styles.bigNum}>UGX {totalValue.toLocaleString()}</Text></View><View style={styles.bigCard2}><Text style={{color:'#fff',fontWeight:'bold'}}>Total Sales</Text><Text style={styles.bigNum}>UGX {totalSales.toLocaleString()}</Text></View><Text style={styles.h}>Recent Sales</Text>{sales.slice(0,5).map(s=><View key={s.id} style={styles.item}><Text style={styles.itemName}>{s.name} - UGX {s.total.toLocaleString()}</Text><Text style={styles.bold}>Sold by {s.soldBy}</Text><Text>{s.date}</Text></View>)}</View>}
+   {tab==='stock'&&<View><TextInput style={styles.input} placeholder="Search product..." placeholderTextColor="#333" value={search} onChangeText={setSearch}/><Text style={{fontWeight:'bold',marginBottom:10}}>Tap product name to edit price</Text>{products.filter(p=>p.name.toLowerCase().includes(search.toLowerCase())).map(p=>(<View key={p.id} style={styles.item}><TouchableOpacity onPress={()=>startEdit(p)}><Text style={styles.itemName}>{p.name}</Text><Text style={styles.bold}>{p.cat} | Qty: {p.qty} | Expiry: {p.expiry}</Text><Text style={styles.bold}>Sell: UGX {p.sell.toLocaleString()}{isOwner?' | Buy: '+p.buy.toLocaleString():''}</Text></TouchableOpacity><View style={styles.row}><TouchableOpacity style={styles.sellBtn} onPress={()=>sellProduct(p)}><Text style={{color:'#fff',fontWeight:'bold'}}>SELL 1</Text></TouchableOpacity>{isOwner&&<TouchableOpacity style={styles.delBtn} onPress={()=>setProducts(products.filter(x=>x.id!==p.id))}><Text style={{color:'#fff',fontWeight:'bold'}}>Delete</Text></TouchableOpacity>}</View></View>))}</View>}
+   {tab==='add'&&<View><TouchableOpacity style={styles.backBtn} onPress={goBack}><Ionicons name="arrow-back" size={20} color="#145a22"/><Text style={styles.backText}>Back to Stock</Text></TouchableOpacity><Text style={styles.h}>{editId?'Edit Product':'Add Product'}</Text><Text style={styles.label}>Product Name</Text><TextInput style={styles.input} placeholder="Product name" placeholderTextColor="#333" value={form.name} onChangeText={t=>setForm({...form,name:t})}/><Text style={styles.label}>Category</Text><TextInput style={styles.input} placeholder="Category" placeholderTextColor="#333" value={form.cat} onChangeText={t=>setForm({...form,cat:t})}/>{isOwner&&<><Text style={styles.label}>Buying Price (Owner only)</Text><TextInput style={styles.input} placeholder="Buying price" placeholderTextColor="#333" keyboardType="numeric" value={form.buy} onChangeText={t=>setForm({...form,buy:t})}/></>}<Text style={styles.label}>Selling Price</Text><TextInput style={[styles.input,{borderColor:'#f39c12'}]} placeholder="Selling price" placeholderTextColor="#333" keyboardType="numeric" value={form.sell} onChangeText={t=>setForm({...form,sell:t})}/><Text style={styles.label}>Quantity</Text><TextInput style={styles.input} placeholder="Quantity" placeholderTextColor="#333" keyboardType="numeric" value={form.qty} onChangeText={t=>setForm({...form,qty:t})}/><Text style={styles.label}>Expiry</Text><TextInput style={styles.input} placeholder="2027-12-01" placeholderTextColor="#333" value={form.expiry} onChangeText={t=>setForm({...form,expiry:t})}/><TouchableOpacity style={styles.mainBtn} onPress={saveProduct}><Text style={{color:'#fff',fontWeight:'bold'}}>{editId?'UPDATE PRODUCT':'SAVE PRODUCT'}</Text></TouchableOpacity></View>}
+   {tab==='sales'&&<View><TouchableOpacity style={styles.backBtn} onPress={()=>setTab('home')}><Ionicons name="arrow-back" size={20} color="#145a22"/><Text style={styles.backText}>Back</Text></TouchableOpacity><Text style={styles.h}>Sales - UGX {totalSales.toLocaleString()}</Text>{sales.map(s=><View key={s.id} style={styles.item}><Text style={styles.itemName}>{s.name}</Text><Text style={styles.bold}>UGX {s.total.toLocaleString()} - Sold by {s.soldBy}</Text><Text>{s.date}</Text><TouchableOpacity style={[styles.sellBtn,{marginTop:8}]} onPress={()=>printReceipt(s)}><Ionicons name="print" size={18} color="#fff"/><Text style={{color:'#fff',fontWeight:'bold'}}>PRINT RECEIPT</Text></TouchableOpacity></View>)}<Text style={styles.h}>Price Change History</Text>{priceHistory.length===0?<Text style={styles.bold}>No price changes yet</Text>:priceHistory.map(h=><View key={h.id} style={[styles.item,{backgroundColor:'#fff3cd'}]}><Text style={styles.itemName}>{h.product}</Text><Text style={styles.bold}>UGX {h.oldPrice.toLocaleString()} to UGX {h.newPrice.toLocaleString()}</Text><Text>Changed by {h.changedBy}</Text><Text>{h.date}</Text></View>)}</View>}
+   {tab==='account'&&<View><TouchableOpacity style={styles.backBtn} onPress={()=>setTab('home')}><Ionicons name="arrow-back" size={20} color="#145a22"/><Text style={styles.backText}>Back</Text></TouchableOpacity><View style={styles.profileCard}><View style={[styles.logo,{alignSelf:'center'}]}><Ionicons name={isOwner?'briefcase':'person'} size={42} color="#fff"/></View><Text style={{fontSize:24,fontWeight:'bold',textAlign:'center'}}>{user.name}</Text><Text style={{textAlign:'center',fontWeight:'bold'}}>{user.role.toUpperCase()} - {user.shopName}</Text><Text style={{textAlign:'center',fontWeight:'bold'}}>Shop Code: {user.shopCode}</Text><Text style={{textAlign:'center',fontWeight:'bold'}}>{user.email}</Text><Text style={{textAlign:'center',fontWeight:'bold'}}>{user.phone}</Text></View>{isOwner&&<><Text style={styles.h}>Workers ({workers.length})</Text>{workers.map(w=><View key={w.phone} style={styles.item}><Text style={styles.itemName}>{w.name}</Text><Text style={styles.bold}>{w.phone} | {w.role}</Text><Text>Sales: UGX {sales.filter(s=>s.soldBy===w.name).reduce((a,s)=>a+s.total,0).toLocaleString()}</Text></View>)}</>}<TouchableOpacity style={styles.logoutBtn} onPress={()=>{setUser(null);setTab('home');}}><Ionicons name="log-out" size={20} color="#fff"/><Text style={{color:'#fff',fontWeight:'bold'}}>LOGOUT</Text></TouchableOpacity></View>}
+  </ScrollView>
+  <View style={styles.tabs}>{[['home','Home','home'],['stock','Stock','cube'],['add','Add','add-circle'],['sales','Sales','cash'],['account','Account','person']].map(([k,l,icon])=>(<TouchableOpacity key={k} onPress={()=>setTab(k)} style={[styles.tab,tab===k&&styles.activeTab]}><Ionicons name={icon} size={22} color={tab===k?'#fff':'#145a22'}/><Text style={{color:tab===k?'#fff':'#000',fontWeight:'bold',fontSize:11}}>{l}</Text></TouchableOpacity>))}</View>
+ </View>);
+}
+const styles=StyleSheet.create({
+authContainer:{flexGrow:1,backgroundColor:'#f2f7f2',padding:25,justifyContent:'center'},authTitle:{fontSize:30,fontWeight:'bold',color:'#145a22',textAlign:'center'},
+logo:{width:80,height:80,borderRadius:40,backgroundColor:'#145a22',alignItems:'center',justifyContent:'center',alignSelf:'center',marginBottom:12},
+label:{fontSize:16,fontWeight:'bold',marginBottom:6,marginTop:4},bold:{fontWeight:'bold'},link:{color:'#145a22',fontWeight:'bold'},
+passBox:{flexDirection:'row',alignItems:'center',backgroundColor:'#fff',borderWidth:2,borderColor:'#145a22',borderRadius:10,marginBottom:12},
+passInput:{flex:1,padding:14,fontSize:16,fontWeight:'bold',color:'#000'},eyeBtn:{paddingHorizontal:14,paddingVertical:10},
+roleBtn:{flex:1,backgroundColor:'#fff',borderWidth:2,borderColor:'#145a22',borderRadius:10,padding:14,alignItems:'center',gap:6},roleActive:{backgroundColor:'#145a22'},
+backBtn:{flexDirection:'row',alignItems:'center',gap:6,alignSelf:'flex-start',backgroundColor:'#fff',borderWidth:2,borderColor:'#145a22',borderRadius:10,paddingHorizontal:14,paddingVertical:10,marginBottom:12},backText:{color:'#145a22',fontWeight:'bold'},
+countryBtn:{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'#fff',borderWidth:2,borderColor:'#145a22',borderRadius:10,paddingHorizontal:12,height:54},
+countryList:{backgroundColor:'#fff',borderWidth:2,borderColor:'#145a22',borderRadius:10,marginBottom:10},countryItem:{flexDirection:'row',alignItems:'center',padding:13,borderBottomWidth:1,borderColor:'#eee'},
+container:{flex:1,backgroundColor:'#f2f7f2',paddingTop:40},header:{backgroundColor:'#145a22',padding:20,borderBottomLeftRadius:20,borderBottomRightRadius:20},
+welcome:{color:'#c8ffc8',fontWeight:'bold'},userName:{color:'#fff',fontSize:28,fontWeight:'bold'},userInfo:{color:'#fff',fontWeight:'bold'},
+receiptBox:{backgroundColor:'#fff',margin:15,padding:16,borderRadius:12,borderWidth:2,borderColor:'#000'},
+row:{flexDirection:'row',gap:8,marginTop:10},card:{flex:1,backgroundColor:'#fff',padding:18,borderRadius:12,alignItems:'center'},num:{fontSize:28,fontWeight:'bold',color:'#145a22'},
+bigCard:{backgroundColor:'#1b7a2e',padding:18,borderRadius:12,marginTop:12},bigCard2:{backgroundColor:'#f39c12',padding:18,borderRadius:12,marginTop:12},bigNum:{color:'#fff',fontSize:22,fontWeight:'bold'},
+h:{fontSize:18,fontWeight:'bold',marginVertical:12},input:{backgroundColor:'#fff',borderWidth:2,borderColor:'#145a22',borderRadius:10,padding:14,marginBottom:12,fontSize:16,fontWeight:'bold',color:'#000'},
+item:{backgroundColor:'#fff',padding:14,borderRadius:12,marginBottom:10},itemName:{fontSize:16,fontWeight:'bold'},profileCard:{backgroundColor:'#fff',padding:25,borderRadius:16,marginBottom:15},
+sellBtn:{flex:1,flexDirection:'row',gap:8,backgroundColor:'#1b7a2e',padding:11,borderRadius:8,alignItems:'center',justifyContent:'center'},delBtn:{backgroundColor:'#d32f2f',padding:11,borderRadius:8,paddingHorizontal:18,alignItems:'center',justifyContent:'center'},
+mainBtn:{backgroundColor:'#145a22',padding:16,borderRadius:10,alignItems:'center'},logoutBtn:{flexDirection:'row',gap:8,backgroundColor:'#d32f2f',padding:16,borderRadius:10,alignItems:'center',justifyContent:'center'},
+tabs:{flexDirection:'row',backgroundColor:'#fff',padding:8},tab:{flex:1,padding:8,alignItems:'center',borderRadius:8,gap:2},activeTab:{backgroundColor:'#145a22'}});
