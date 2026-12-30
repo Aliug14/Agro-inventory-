@@ -7,14 +7,14 @@
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 html,body{margin:0;height:100%;overflow:hidden;background:#fff}
 iframe{width:100%;height:100%;border:0;display:block}
-nav{position:fixed;left:0;right:0;bottom:0;height:78px;background:#fff;display:flex;gap:4px;padding:8px 8px 12px;box-shadow:0 -3px 18px #0002;z-index:99}
+nav{position:fixed;left:0;right:0;bottom:0;height:78px;background:#fff;display:none;gap:4px;padding:8px 8px 12px;box-shadow:0 -3px 18px #0002;z-index:99}
 nav button{flex:1;border:0;background:transparent;color:#26332a;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px}
 nav svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{background:#064e2b;color:#fff;font-weight:bold}
 </style></head>
 <body>
 <iframe id="app" src="shop11.html"></iframe>
-<nav>
+<nav id="nav">
 <button class="on" onclick="go('Home',this)"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
 <button onclick="go('Stock',this)"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>Stock</button>
 <button onclick="go('Add',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>+ Add</button>
@@ -26,14 +26,15 @@ function go(word,btn){
 document.querySelectorAll("nav button").forEach(b=>b.classList.remove("on"));
 btn.classList.add("on");
 let d=document.getElementById("app").contentDocument;
-let all=[...d.querySelectorAll("button,a,div,span")];
-let found=all.filter(e=>{
+let found=[...d.querySelectorAll("button,a,div,span")].filter(e=>{
 let t=(e.textContent||"").trim().replace(/\s+/g," ");
 return t===word||t==="+ "+word||t==="+"+word;
 }).sort((a,b)=>a.textContent.length-b.textContent.length)[0];
 if(found)found.click();
 }
-document.querySelector("nav").style.display="none";
-setInterval(()=>{try{let t=document.getElementById("app").contentDocument.body.innerText;document.querySelector("nav").style.display=t.includes("Sign in to continue")?"none":"flex"}catch(e){}},500);
-setInterval(()=>{try{let t=document.getElementById("app").contentDocument.body.innerText;document.querySelector("nav").style.display=t.includes("Sign in to your shop")?"none":"flex"}catch(e){}},500);</html>
+setInterval(()=>{try{
+let t=document.getElementById("app").contentDocument.body.innerText;
+let login=t.includes("Sign in to continue")||t.includes("Sign in to your shop");
+document.getElementById("nav").style.display=login?"none":"flex";
+}catch(e){}},500);
 </script></body></html>
