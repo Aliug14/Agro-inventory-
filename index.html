@@ -12,15 +12,17 @@
 .card b{display:block;font-size:20px;margin-top:6px}
 h2{padding:6px 18px 0;font-size:24px}.box{background:#fff;margin:14px;padding:16px;border-radius:16px}
 form{padding:6px 18px}input{width:100%;padding:16px;margin:7px 0;border:1px solid #cfd4cc;border-radius:12px;font-size:16px;background:#fff}
-label{font-size:16px}
 button{background:#07833d;color:#fff;border:0;padding:17px;border-radius:12px;width:100%;font-weight:bold;font-size:17px;margin-top:10px}
+.back{background:none;color:#07833d;width:auto;padding:14px 18px 0;margin:0;font-size:18px}
+.delete{background:#c62828}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;align-items:center;padding:10px 6px;border-top:1px solid #e3e3e3}
 nav button{background:none;color:#222;width:auto;padding:6px 10px;margin:0;font-size:14px;font-weight:normal}
 nav button svg{display:block;margin:0 auto 3px;width:26px;height:26px;stroke:#222;fill:none;stroke-width:1.8}
 nav button.add{background:#064e2b;color:#fff;border-radius:18px;padding:10px 20px;font-weight:bold}
 nav button.add svg{stroke:#fff}
-.page{display:none}.page.on{display:block}.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
-.row button{width:auto;padding:10px 14px;margin:0}
+.page{display:none}.page.on{display:block}.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;gap:8px}
+.row button{width:auto;padding:10px 12px;margin:4px 0;font-size:14px}
+.row .edit{background:#fff;color:#07833d;border:1px solid #07833d}
 </style></head><body>
 
 <div class="top">Welcome back,<h1>Aliug14</h1><p>AGRO-1234</p><p>Active until Fri Dec 31 2027</p></div>
@@ -37,16 +39,27 @@ nav button.add svg{stroke:#fff}
 
 <div id="stock" class="page"><h2>Stock</h2><div class="box" id="stockList">Loading...</div></div>
 
-<div id="add" class="page"><h2>Add Stock</h2>
+<div id="add" class="page"><button class="back" onclick="go('stock')">← Back</button><h2>Add Stock</h2>
 <form id="f">
 <input id="itemName" placeholder="Item name" required>
 <input id="category" placeholder="Category e.g. Seeds">
 <input id="qty" type="number" placeholder="Quantity" required>
 <input id="buy" type="number" placeholder="Buy price" required>
 <input id="sell" type="number" placeholder="Sell price" required>
-<label>Expiry</label>
-<input id="expiry" type="date">
+<label>Expiry</label><input id="expiry" type="date">
 <button>Add Stock</button></form></div>
+
+<div id="edit" class="page"><button class="back" onclick="go('stock')">← Back</button><h2>Edit Stock</h2>
+<form id="ef">
+<input id="eName" placeholder="Item name" required>
+<input id="eCategory" placeholder="Category">
+<input id="eQty" type="number" placeholder="Quantity" required>
+<input id="eBuy" type="number" placeholder="Buy price" required>
+<input id="eSell" type="number" placeholder="Sell price" required>
+<label>Expiry</label><input id="eExpiry" type="date">
+<button>Save Changes</button>
+<button type="button" class="delete" onclick="deleteItem()">Delete Item</button>
+</form></div>
 
 <div id="sales" class="page"><h2>Sales</h2><div class="box" id="salesList">No sales yet</div></div>
 <div id="account" class="page"><h2>Account</h2><div class="box"><b>Aliug14</b><p>AGRO-1234</p><p>Active until Fri Dec 31 2027</p></div></div>
@@ -64,15 +77,15 @@ nav button.add svg{stroke:#fff}
 <script>
 firebase.initializeApp({apiKey:"AIzaSyBsyWRIlt5G4xORvxyF11gK2fXIj5ByAFA",authDomain:"my-shop-420e9.firebaseapp.com",projectId:"my-shop-420e9",storageBucket:"my-shop-420e9.firebasestorage.app",messagingSenderId:"145493600790",appId:"1:145493600790:web:2f6319320e1ef43c8c2337"});
 const db=firebase.firestore(), fmt=n=>"UGX "+Number(n||0).toLocaleString(), $=id=>document.getElementById(id);
-function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on')}
-let items=[];
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
+let items=[], editId=null;
 db.collection("items").onSnapshot(s=>{
  items=s.docs.map(d=>({id:d.id,...d.data()}));
  $("itemsCount").textContent=items.length;
  $("stockValue").textContent=fmt(items.reduce((a,i)=>a+i.qty*i.buy,0));
  let lowItems=items.filter(i=>i.qty<=5);
  $("low").innerHTML=lowItems.length?lowItems.map(i=>`<div class="row"><span>${i.name}</span><b>${i.qty} left</b></div>`).join(""):"All good";
- $("stockList").innerHTML=items.length?items.map(i=>`<div class="row"><span><b>${i.name}</b><br>${i.category||""}<br>${i.qty} x ${fmt(i.sell)}${i.expiry?"<br>Expiry: "+i.expiry:""}</span><button onclick="sellItem('${i.id}')">Sell 1</button></div>`).join(""):"No items yet. Tap + Add";
+ $("stockList").innerHTML=items.length?items.map(i=>`<div class="row"><span><b>${i.name}</b><br>${i.category||""}<br>${i.qty} x ${fmt(i.sell)}${i.expiry?"<br>Expiry: "+i.expiry:""}</span><span><button onclick="sellItem('${i.id}')">Sell 1</button><br><button class="edit" onclick="editItem('${i.id}')">Edit</button></span></div>`).join(""):"No items yet. Tap + Add";
 },e=>alert(e.message));
 db.collection("sales").onSnapshot(s=>{
  let today=new Date().toDateString(), total=0, debt=0, html="";
@@ -82,10 +95,15 @@ db.collection("sales").onSnapshot(s=>{
  $("salesList").innerHTML=html||"No sales yet";
 });
 $("f").onsubmit=async e=>{e.preventDefault();
- try{
- await db.collection("items").add({name:$("itemName").value,category:$("category").value,qty:+$("qty").value,buy:+$("buy").value,sell:+$("sell").value,expiry:$("expiry").value,created:Date.now()});
- $("f").reset();alert("Stock saved");go('stock');
- }catch(err){alert(err.message)}};
+ try{await db.collection("items").add({name:$("itemName").value,category:$("category").value,qty:+$("qty").value,buy:+$("buy").value,sell:+$("sell").value,expiry:$("expiry").value,created:Date.now()});
+ $("f").reset();alert("Stock saved");go('stock');}catch(err){alert(err.message)}};
+function editItem(id){let i=items.find(x=>x.id==id);editId=id;
+ $("eName").value=i.name||"";$("eCategory").value=i.category||"";$("eQty").value=i.qty;$("eBuy").value=i.buy;$("eSell").value=i.sell;$("eExpiry").value=i.expiry||"";go('edit')}
+$("ef").onsubmit=async e=>{e.preventDefault();
+ await db.collection("items").doc(editId).update({name:$("eName").value,category:$("eCategory").value,qty:+$("eQty").value,buy:+$("eBuy").value,sell:+$("eSell").value,expiry:$("eExpiry").value});
+ alert("Saved");go('stock')};
+async function deleteItem(){if(!confirm("Delete this item?"))return;
+ await db.collection("items").doc(editId).delete();go('stock')}
 async function sellItem(id){let i=items.find(x=>x.id==id); if(i.qty<1)return alert("Out of stock");
  let debt=confirm("Is this a debt? OK = Debt, Cancel = Cash paid");
  await db.collection("items").doc(id).update({qty:i.qty-1});
