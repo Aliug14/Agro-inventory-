@@ -85,7 +85,7 @@ nav button.on{background:#064e2b;color:#fff;font-weight:bold}nav button.on svg{s
 <script>
 firebase.initializeApp({apiKey:"AIzaSyBsyWRIlt5G4xORvxyF11gK2fXIj5ByAFA",authDomain:"my-shop-420e9.firebaseapp.com",projectId:"my-shop-420e9",storageBucket:"my-shop-420e9.firebasestorage.app",messagingSenderId:"145493600790",appId:"1:145493600790:web:2f6319320e1ef43c8c2337"});
 const db=firebase.firestore(), fmt=n=>"UGX "+Number(n||0).toLocaleString(), $=id=>document.getElementById(id);
-let isSignUp=true;
+let isSignUp=true, salesData={};
 function toggleAuth(){isSignUp=!isSignUp;$("authTitle").textContent=isSignUp?"Sign Up":"Login";$("authBtn").textContent=isSignUp?"Sign Up":"Login";$("authLink").textContent=isSignUp?"Already have account? Login":"No account? Sign Up";$("aName").style.display=isSignUp?"block":"none";$("aTel").style.display=isSignUp?"block":"none";}
 async function forgotPassword(){let email=prompt("Enter your Email");if(!email)return;let tel=prompt("Enter your Tel number");if(!tel)return;let s=await db.collection("users").where("email","==",email.trim()).where("tel","==",tel.trim()).get();if(s.empty)return alert("Email or Tel number not found");let p=prompt("Enter new Password");if(!p)return;await s.docs[0].ref.update({password:p});alert("Password changed. Now Login");}
 function showUser(u){localStorage.setItem("agroUser",JSON.stringify(u));$("auth").style.display="none";$("userName").textContent=u.name;$("accountBox").innerHTML=`<b>${u.name}</b><p>${u.tel||""}</p><p>${u.email}</p><p>AGRO-1234</p><p>Active until Fri Dec 31 2027</p>`;}
@@ -104,10 +104,13 @@ let low=items.filter(i=>i.qty<=5);$("low").innerHTML=low.length?low.map(i=>`<div
 let soon=items.filter(i=>i.expiry&&(new Date(i.expiry)-new Date())<30*24*60*60*1000);
 $("expiryBox").innerHTML=soon.length?soon.map(i=>`<div class="row"><span>${i.name}</span><span class="red">${i.expiry}</span></div>`).join(""):"No expiry soon";
 renderStock();},e=>alert(e.message));
-db.collection("sales").onSnapshot(s=>{let today=new Date().toDateString(),total=0,profit=0,debt=0,html="";
-s.forEach(d=>{let x=d.data();if(new Date(x.created).toDateString()==today){total+=x.amount;profit+=x.profit||0;}if(x.debt)debt+=x.amount;
-html+=`<div class="row"><span><b>${x.name}</b> x${x.qty||1}${x.customer?"<br>Debt: "+x.customer:""}<br>Profit: ${fmt(x.profit||0)}</span><span><b>${fmt(x.amount)}</b>${x.debt?`<br><button onclick="payDebt('${d.id}')">Paid</button>`:""}</span></div>`});
+db.collection("sales").onSnapshot(s=>{let today=new Date().toDateString(),total=0,profit=0,debt=0,html="";salesData={};
+s.forEach(d=>{let x=d.data();salesData[d.id]=x;if(new Date(x.created).toDateString()==today){total+=x.amount;profit+=x.profit||0;}if(x.debt)debt+=x.amount;
+html+=`<div class="row"><span><b>${x.name}</b> x${x.qty||1}${x.customer?"<br>Debt: "+x.customer:""}<br>Profit: ${fmt(x.profit||0)}</span><span><b>${fmt(x.amount)}</b><br><button class="edit" onclick="receipt('${d.id}')">Receipt</button>${x.debt?`<br><button onclick="payDebt('${d.id}')">Paid</button>`:""}</span></div>`});
 $("salesToday").textContent=fmt(total);$("profitToday").textContent=fmt(profit);$("debts").textContent=fmt(debt);$("salesList").innerHTML=html||"No sales yet";});
+function receipt(id){let x=salesData[id];let u=JSON.parse(localStorage.getItem("agroUser")||"{}");
+let text=`AGRO INVENTORY RECEIPT\n----------------\nItem: ${x.name}\nQuantity: ${x.qty||1}\nTotal: ${fmt(x.amount)}\n${x.customer?"Customer: "+x.customer+"\n":""}Status: ${x.debt?"DEBT":"PAID"}\nDate: ${new Date(x.created).toLocaleString()}\nSeller: ${u.name||"Aliug14"}\nTel: ${u.tel||""}\nThank you!`;
+if(confirm(text+"\n\nOK = Send on WhatsApp, Cancel = Close")){window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");}}
 async function payDebt(id){if(!confirm("Customer has paid this debt?"))return;await db.collection("sales").doc(id).update({debt:false});alert("Debt paid");}
 async function restock(id){let i=items.find(x=>x.id==id);let add=+prompt("Add quantity to "+i.name+"? Now: "+i.qty);if(!add||add<1)return;await db.collection("items").doc(id).update({qty:i.qty+add});alert("Restocked. Now "+(i.qty+add));}
 $("f").onsubmit=async e=>{e.preventDefault();try{await db.collection("items").add({name:$("itemName").value,category:$("category").value,qty:+$("qty").value,buy:+$("buy").value,sell:+$("sell").value,expiry:$("expiry").value,created:Date.now()});$("f").reset();alert("Stock saved");go('stock');}catch(err){alert(err.message)}};
