@@ -25,6 +25,7 @@ nav button.on svg{stroke:#fff}
 .page{display:none}.page.on{display:block}.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;gap:8px}
 .row button{width:auto;padding:10px 12px;margin:4px 0;font-size:14px}
 .row .edit{background:#fff;color:#07833d;border:1px solid #07833d}
+.search{padding:0 14px}
 </style></head><body>
 
 <div id="auth">
@@ -45,6 +46,7 @@ nav button.on svg{stroke:#fff}
 <div id="home" class="page on">
 <div class="grid">
 <div class="card"><small>SALES TODAY</small><b id="salesToday">UGX 0</b></div>
+<div class="card"><small>PROFIT TODAY</small><b id="profitToday">UGX 0</b></div>
 <div class="card"><small>STOCK VALUE</small><b id="stockValue">UGX 0</b></div>
 <div class="card"><small>DEBTS</small><b id="debts">UGX 0</b></div>
 <div class="card"><small>ITEMS</small><b id="itemsCount">0</b></div>
@@ -52,7 +54,9 @@ nav button.on svg{stroke:#fff}
 <h2>Low Stock</h2><div class="box" id="low">All good</div>
 </div>
 
-<div id="stock" class="page"><h2>Stock</h2><div class="box" id="stockList">Loading...</div></div>
+<div id="stock" class="page"><h2>Stock</h2>
+<div class="search"><input id="search" placeholder="Search stock..." oninput="renderStock()"></div>
+<div class="box" id="stockList">Loading...</div></div>
 
 <div id="add" class="page"><button class="back" onclick="go('stock')">← Back</button><h2>Add Stock</h2>
 <form id="f">
@@ -130,19 +134,25 @@ function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
 let n=$('nav-'+(id=='edit'?'stock':id)); if(n)n.classList.add('on'); window.scrollTo(0,0)}
 let items=[], editId=null;
+function renderStock(){
+ let q=($("search").value||"").toLowerCase();
+ let list=items.filter(i=>i.name.toLowerCase().includes(q)||(i.category||"").toLowerCase().includes(q));
+ $("stockList").innerHTML=list.length?list.map(i=>`<div class="row"><span><b>${i.name}</b><br>${i.category||""}<br>${i.qty} x ${fmt(i.sell)}${i.expiry?"<br>Expiry: "+i.expiry:""}</span><span><button onclick="sellItem('${i.id}')">Sell</button><br><button class="edit" onclick="editItem('${i.id}')">Edit</button></span></div>`).join(""):"No item found";}
 db.collection("items").onSnapshot(s=>{
  items=s.docs.map(d=>({id:d.id,...d.data()}));
  $("itemsCount").textContent=items.length;
  $("stockValue").textContent=fmt(items.reduce((a,i)=>a+i.qty*i.buy,0));
  let lowItems=items.filter(i=>i.qty<=5);
  $("low").innerHTML=lowItems.length?lowItems.map(i=>`<div class="row"><span>${i.name}</span><b>${i.qty} left</b></div>`).join(""):"All good";
- $("stockList").innerHTML=items.length?items.map(i=>`<div class="row"><span><b>${i.name}</b><br>${i.category||""}<br>${i.qty} x ${fmt(i.sell)}${i.expiry?"<br>Expiry: "+i.expiry:""}</span><span><button onclick="sellItem('${i.id}')">Sell 1</button><br><button class="edit" onclick="editItem('${i.id}')">Edit</button></span></div>`).join(""):"No items yet. Tap + Add";
+ renderStock();
 },e=>alert(e.message));
 db.collection("sales").onSnapshot(s=>{
- let today=new Date().toDateString(), total=0, debt=0, html="";
- s.forEach(d=>{let x=d.data(); if(new Date(x.created).toDateString()==today) total+=x.amount; if(x.debt) debt+=x.amount;
- html+=`<div class="row"><span>${x.name}</span><b>${fmt(x.amount)}</b></div>`});
- $("salesToday").textContent=fmt(total); $("debts").textContent=fmt(debt);
+ let today=new Date().toDateString(), total=0, profit=0, debt=0, html="";
+ s.forEach(d=>{let x=d.data();
+  if(new Date(x.created).toDateString()==today){total+=x.amount; profit+=x.profit||0;}
+  if(x.debt) debt+=x.amount;
+  html+=`<div class="row"><span><b>${x.name}</b> x${x.qty||1}${x.customer?"<br>Debt: "+x.customer:""}<br>Profit: ${fmt(x.profit||0)}</span><b>${fmt(x.amount)}</b></div>`});
+ $("salesToday").textContent=fmt(total); $("profitToday").textContent=fmt(profit); $("debts").textContent=fmt(debt);
  $("salesList").innerHTML=html||"No sales yet";
 });
 $("f").onsubmit=async e=>{e.preventDefault();
@@ -155,8 +165,14 @@ $("ef").onsubmit=async e=>{e.preventDefault();
  alert("Saved");go('stock')};
 async function deleteItem(){if(!confirm("Delete this item?"))return;
  await db.collection("items").doc(editId).delete();go('stock')}
-async function sellItem(id){let i=items.find(x=>x.id==id); if(i.qty<1)return alert("Out of stock");
+async function sellItem(id){let i=items.find(x=>x.id==id);
+ let qty=+prompt("Quantity to sell? Stock: "+i.qty,"1");
+ if(!qty||qty<1) return;
+ if(qty>i.qty) return alert("Not enough stock");
  let debt=confirm("Is this a debt? OK = Debt, Cancel = Cash paid");
- await db.collection("items").doc(id).update({qty:i.qty-1});
- await db.collection("sales").add({name:i.name,amount:i.sell,debt,created:Date.now()});}
+ let customer="";
+ if(debt){customer=prompt("Customer name for debt"); if(!customer) return;}
+ await db.collection("items").doc(id).update({qty:i.qty-qty});
+ await db.collection("sales").add({name:i.name,qty,amount:i.sell*qty,profit:(i.sell-i.buy)*qty,debt,customer,created:Date.now()});
+ alert("Sold "+qty+" x "+i.name);}
 </script></body></html>
