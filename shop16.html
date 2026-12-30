@@ -2,10 +2,11 @@
 <iframe id="fr" src="shop13.html"></iframe><button id="tb" onclick="openT()">🧰 Tools</button>
 <div id="box"><div class="card"><h2>Tools</h2><h3>🔎 Search items</h3><input id="q" placeholder="Type item name" oninput="render()"><ul id="res"></ul><h3>⚠ Expiry alert (30 days)</h3><ul id="exp"></ul><h3>📉 Low stock (5 or less)</h3><ul id="low"></ul><h3>💰 Profit report</h3><p id="prof"></p><h3>🧾 Receipt to WhatsApp</h3><input id="rn" placeholder="Customer name"><input id="rp" placeholder="Customer phone e.g. 2567..."><input id="ri" placeholder="Item and quantity"><input id="ra" type="number" placeholder="Amount UGX"><button onclick="receipt()">Send Receipt WhatsApp</button><button style="background:#666" onclick="box.style.display='none'">Close</button></div></div>
 <script>
-function domItems(){let out=[];try{let lines=fr.contentDocument.body.innerText.split('\n').map(x=>x.trim()).filter(Boolean);
+function innerDoc(){try{let d=fr.contentDocument;let a=d.getElementById('app');return a?a.contentDocument:d}catch(e){return null}}
+function domItems(){let out=[],doc=innerDoc();if(!doc)return out;let lines=doc.body.innerText.split('\n').map(x=>x.trim()).filter(Boolean);
 for(let i=0;i<lines.length;i++){if(/Expiry:/.test(lines[i])){let o={name:lines[i-1],expiry:(lines[i].match(/\d{4}-\d{2}-\d{2}/)||[])[0]||''};
 for(let j=i;j<Math.min(i+5,lines.length);j++){let b=lines[j].match(/Buy:\s*([\d,]+).*Sell:\s*([\d,]+)/);if(b){o.cost=+b[1].replace(/,/g,'');o.price=+b[2].replace(/,/g,'')}
-let n=lines[j].match(/Quantity:\s*([\d.]+)/);if(n)o.qty=+n[1]}if(o.name)out.push(o)}}}catch(e){}return out}
+let n=lines[j].match(/Quantity:\s*([\d.]+)/);if(n)o.qty=+n[1]}if(o.name)out.push(o)}}return out}
 function items(){let a=domItems();if(a.length)localStorage.toolsCache=JSON.stringify(a);else try{a=JSON.parse(localStorage.toolsCache||'[]')}catch(e){}return a}
 function render(){let a=items(),s=q.value.toLowerCase();
 res.innerHTML=a.filter(o=>o.name.toLowerCase().includes(s)).map(o=>'<li><b>'+o.name+'</b> Qty: '+(o.qty??'-')+'</li>').join('')||'<li>No items found</li>';
@@ -13,7 +14,7 @@ let end=Date.now()+30*864e5;exp.innerHTML=a.filter(o=>{let t=Date.parse(o.expiry
 low.innerHTML=a.filter(o=>o.qty>0&&o.qty<=5).map(o=>'<li>'+o.name+' - '+o.qty+' left</li>').join('')||'<li>None</li>';
 let p=0,v=0;a.forEach(o=>{v+=(o.price||0)*(o.qty||0);p+=((o.price||0)-(o.cost||0))*(o.qty||0)});
 prof.innerHTML='Stock value: <b>UGX '+v.toLocaleString()+'</b><br>Expected profit: <b>UGX '+p.toLocaleString()+'</b>'}
-function openT(){try{let els=[...fr.contentDocument.querySelectorAll('*')];let s=els.find(e=>e.children.length==0&&(e.innerText||'').trim()=='Stock');if(s)s.click()}catch(e){}
-setTimeout(()=>{box.style.display='flex';render()},600)}
+function openT(){try{let btns=[...fr.contentDocument.querySelectorAll('button')];let s=btns.find(e=>(e.innerText||'').includes('Stock'));if(s)s.click()}catch(e){}
+setTimeout(()=>{box.style.display='flex';render()},800)}
 function receipt(){let t='Receipt%0AName: '+encodeURIComponent(rn.value)+'%0AItem: '+encodeURIComponent(ri.value)+'%0AAmount: UGX '+ra.value+'%0AThank you!';location.href='https://wa.me/'+rp.value.replace(/\D/g,'')+'?text='+t}
 </script></body></html>
