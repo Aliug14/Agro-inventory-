@@ -16,33 +16,27 @@ button{background:#07833d;color:#fff;border:0;padding:17px;border-radius:12px;wi
 .back{background:none;color:#07833d;width:auto;padding:14px 18px 0;margin:0;font-size:18px}
 .delete{background:#c62828}.link{background:none;color:#07833d}
 #auth{position:fixed;inset:0;background:#f2f4ef;z-index:99;overflow:auto;padding-bottom:30px}
-#auth .top{border-radius:0 0 26px 26px}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;align-items:center;padding:10px 6px;border-top:1px solid #e3e3e3}
 nav button{background:none;color:#222;width:auto;padding:8px 14px;margin:0;font-size:14px;font-weight:normal;border-radius:18px}
 nav button svg{display:block;margin:0 auto 3px;width:26px;height:26px;stroke:#222;fill:none;stroke-width:1.8}
-nav button.on{background:#064e2b;color:#fff;font-weight:bold}
-nav button.on svg{stroke:#fff}
+nav button.on{background:#064e2b;color:#fff;font-weight:bold}nav button.on svg{stroke:#fff}
 .page{display:none}.page.on{display:block}.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;gap:8px}
 .row button{width:auto;padding:10px 12px;margin:4px 0;font-size:14px}
 .row .edit{background:#fff;color:#07833d;border:1px solid #07833d}
-.search{padding:0 14px}
+.search{padding:0 14px}.red{color:#c62828;font-weight:bold}
 </style></head><body>
-
 <div id="auth">
 <div class="top"><h1>Agro Inventory</h1><p>Login to continue</p></div>
 <h2 id="authTitle">Sign Up</h2>
 <form id="authForm">
-<input id="aName" placeholder="Names">
-<input id="aTel" type="tel" placeholder="Tel number">
+<input id="aName" placeholder="Names"><input id="aTel" type="tel" placeholder="Tel number">
 <input id="aEmail" type="email" placeholder="Email" required>
 <input id="aPass" type="password" placeholder="Password" required>
 <button id="authBtn">Sign Up</button>
 <button type="button" class="link" onclick="toggleAuth()" id="authLink">Already have account? Login</button>
 <button type="button" class="link" onclick="forgotPassword()">Forgot Password?</button>
 </form></div>
-
 <div class="top">Welcome back,<h1 id="userName">Aliug14</h1><p>AGRO-1234</p><p>Active until Fri Dec 31 2027</p></div>
-
 <div id="home" class="page on">
 <div class="grid">
 <div class="card"><small>SALES TODAY</small><b id="salesToday">UGX 0</b></div>
@@ -52,12 +46,11 @@ nav button.on svg{stroke:#fff}
 <div class="card"><small>ITEMS</small><b id="itemsCount">0</b></div>
 </div>
 <h2>Low Stock</h2><div class="box" id="low">All good</div>
+<h2>Expiry Warning</h2><div class="box" id="expiryBox">No expiry soon</div>
 </div>
-
 <div id="stock" class="page"><h2>Stock</h2>
 <div class="search"><input id="search" placeholder="Search stock..." oninput="renderStock()"></div>
 <div class="box" id="stockList">Loading...</div></div>
-
 <div id="add" class="page"><button class="back" onclick="go('stock')">← Back</button><h2>Add Stock</h2>
 <form id="f">
 <input id="itemName" placeholder="Item name" required>
@@ -67,11 +60,9 @@ nav button.on svg{stroke:#fff}
 <input id="sell" type="number" placeholder="Sell price" required>
 <label>Expiry</label><input id="expiry" type="date">
 <button>Add Stock</button></form></div>
-
 <div id="edit" class="page"><button class="back" onclick="go('stock')">← Back</button><h2>Edit Stock</h2>
 <form id="ef">
-<input id="eName" placeholder="Item name" required>
-<input id="eCategory" placeholder="Category">
+<input id="eName" placeholder="Item name" required><input id="eCategory" placeholder="Category">
 <input id="eQty" type="number" placeholder="Quantity" required>
 <input id="eBuy" type="number" placeholder="Buy price" required>
 <input id="eSell" type="number" placeholder="Sell price" required>
@@ -79,11 +70,9 @@ nav button.on svg{stroke:#fff}
 <button>Save Changes</button>
 <button type="button" class="delete" onclick="deleteItem()">Delete Item</button>
 </form></div>
-
 <div id="sales" class="page"><h2>Sales</h2><div class="box" id="salesList">No sales yet</div></div>
 <div id="account" class="page"><h2>Account</h2><div class="box" id="accountBox"></div>
 <form><button type="button" class="delete" onclick="logout()">Logout</button></form></div>
-
 <nav>
 <button id="nav-home" class="on" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button>
 <button id="nav-stock" onclick="go('stock')"><svg viewBox="0 0 24 24"><path d="M12 3l9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Stock</button>
@@ -91,88 +80,42 @@ nav button.on svg{stroke:#fff}
 <button id="nav-sales" onclick="go('sales')"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>Sales</button>
 <button id="nav-account" onclick="go('account')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Account</button>
 </nav>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyBsyWRIlt5G4xORvxyF11gK2fXIj5ByAFA",authDomain:"my-shop-420e9.firebaseapp.com",projectId:"my-shop-420e9",storageBucket:"my-shop-420e9.firebasestorage.app",messagingSenderId:"145493600790",appId:"1:145493600790:web:2f6319320e1ef43c8c2337"});
 const db=firebase.firestore(), fmt=n=>"UGX "+Number(n||0).toLocaleString(), $=id=>document.getElementById(id);
 let isSignUp=true;
-function toggleAuth(){isSignUp=!isSignUp;
- $("authTitle").textContent=isSignUp?"Sign Up":"Login";
- $("authBtn").textContent=isSignUp?"Sign Up":"Login";
- $("authLink").textContent=isSignUp?"Already have account? Login":"No account? Sign Up";
- $("aName").style.display=isSignUp?"block":"none";
- $("aTel").style.display=isSignUp?"block":"none";}
-async function forgotPassword(){
- let email=prompt("Enter your Email"); if(!email)return;
- let tel=prompt("Enter your Tel number"); if(!tel)return;
- let s=await db.collection("users").where("email","==",email.trim()).where("tel","==",tel.trim()).get();
- if(s.empty) return alert("Email or Tel number not found");
- let newPass=prompt("Enter new Password"); if(!newPass)return;
- await s.docs[0].ref.update({password:newPass});
- alert("Password changed. Now Login");}
-function showUser(u){localStorage.setItem("agroUser",JSON.stringify(u));
- $("auth").style.display="none";$("userName").textContent=u.name;
- $("accountBox").innerHTML=`<b>${u.name}</b><p>${u.tel||""}</p><p>${u.email}</p><p>AGRO-1234</p><p>Active until Fri Dec 31 2027</p>`;}
+function toggleAuth(){isSignUp=!isSignUp;$("authTitle").textContent=isSignUp?"Sign Up":"Login";$("authBtn").textContent=isSignUp?"Sign Up":"Login";$("authLink").textContent=isSignUp?"Already have account? Login":"No account? Sign Up";$("aName").style.display=isSignUp?"block":"none";$("aTel").style.display=isSignUp?"block":"none";}
+async function forgotPassword(){let email=prompt("Enter your Email");if(!email)return;let tel=prompt("Enter your Tel number");if(!tel)return;let s=await db.collection("users").where("email","==",email.trim()).where("tel","==",tel.trim()).get();if(s.empty)return alert("Email or Tel number not found");let p=prompt("Enter new Password");if(!p)return;await s.docs[0].ref.update({password:p});alert("Password changed. Now Login");}
+function showUser(u){localStorage.setItem("agroUser",JSON.stringify(u));$("auth").style.display="none";$("userName").textContent=u.name;$("accountBox").innerHTML=`<b>${u.name}</b><p>${u.tel||""}</p><p>${u.email}</p><p>AGRO-1234</p><p>Active until Fri Dec 31 2027</p>`;}
 function logout(){localStorage.removeItem("agroUser");location.reload()}
-let saved=localStorage.getItem("agroUser"); if(saved) showUser(JSON.parse(saved));
-$("authForm").onsubmit=async e=>{e.preventDefault();
- let email=$("aEmail").value.trim(), pass=$("aPass").value;
- try{
-  if(isSignUp){
-   if(!$("aName").value||!$("aTel").value) return alert("Enter Names and Tel number");
-   let u={name:$("aName").value,tel:$("aTel").value,email,password:pass,created:Date.now()};
-   await db.collection("users").add(u); showUser(u);
-  }else{
-   let s=await db.collection("users").where("email","==",email).where("password","==",pass).get();
-   if(s.empty) return alert("Wrong email or password");
-   showUser(s.docs[0].data());
-  }
- }catch(err){alert(err.message)}};
-function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
-let n=$('nav-'+(id=='edit'?'stock':id)); if(n)n.classList.add('on'); window.scrollTo(0,0)}
-let items=[], editId=null;
-function renderStock(){
- let q=($("search").value||"").toLowerCase();
- let list=items.filter(i=>i.name.toLowerCase().includes(q)||(i.category||"").toLowerCase().includes(q));
- $("stockList").innerHTML=list.length?list.map(i=>`<div class="row"><span><b>${i.name}</b><br>${i.category||""}<br>${i.qty} x ${fmt(i.sell)}${i.expiry?"<br>Expiry: "+i.expiry:""}</span><span><button onclick="sellItem('${i.id}')">Sell</button><br><button class="edit" onclick="editItem('${i.id}')">Edit</button></span></div>`).join(""):"No item found";}
-db.collection("items").onSnapshot(s=>{
- items=s.docs.map(d=>({id:d.id,...d.data()}));
- $("itemsCount").textContent=items.length;
- $("stockValue").textContent=fmt(items.reduce((a,i)=>a+i.qty*i.buy,0));
- let lowItems=items.filter(i=>i.qty<=5);
- $("low").innerHTML=lowItems.length?lowItems.map(i=>`<div class="row"><span>${i.name}</span><b>${i.qty} left</b></div>`).join(""):"All good";
- renderStock();
-},e=>alert(e.message));
-db.collection("sales").onSnapshot(s=>{
- let today=new Date().toDateString(), total=0, profit=0, debt=0, html="";
- s.forEach(d=>{let x=d.data();
-  if(new Date(x.created).toDateString()==today){total+=x.amount; profit+=x.profit||0;}
-  if(x.debt) debt+=x.amount;
-  html+=`<div class="row"><span><b>${x.name}</b> x${x.qty||1}${x.customer?"<br>Debt: "+x.customer:""}<br>Profit: ${fmt(x.profit||0)}</span><b>${fmt(x.amount)}</b></div>`});
- $("salesToday").textContent=fmt(total); $("profitToday").textContent=fmt(profit); $("debts").textContent=fmt(debt);
- $("salesList").innerHTML=html||"No sales yet";
-});
-$("f").onsubmit=async e=>{e.preventDefault();
- try{await db.collection("items").add({name:$("itemName").value,category:$("category").value,qty:+$("qty").value,buy:+$("buy").value,sell:+$("sell").value,expiry:$("expiry").value,created:Date.now()});
- $("f").reset();alert("Stock saved");go('stock');}catch(err){alert(err.message)}};
-function editItem(id){let i=items.find(x=>x.id==id);editId=id;
- $("eName").value=i.name||"";$("eCategory").value=i.category||"";$("eQty").value=i.qty;$("eBuy").value=i.buy;$("eSell").value=i.sell;$("eExpiry").value=i.expiry||"";go('edit')}
-$("ef").onsubmit=async e=>{e.preventDefault();
- await db.collection("items").doc(editId).update({name:$("eName").value,category:$("eCategory").value,qty:+$("eQty").value,buy:+$("eBuy").value,sell:+$("eSell").value,expiry:$("eExpiry").value});
- alert("Saved");go('stock')};
-async function deleteItem(){if(!confirm("Delete this item?"))return;
- await db.collection("items").doc(editId).delete();go('stock')}
-async function sellItem(id){let i=items.find(x=>x.id==id);
- let qty=+prompt("Quantity to sell? Stock: "+i.qty,"1");
- if(!qty||qty<1) return;
- if(qty>i.qty) return alert("Not enough stock");
- let debt=confirm("Is this a debt? OK = Debt, Cancel = Cash paid");
- let customer="";
- if(debt){customer=prompt("Customer name for debt"); if(!customer) return;}
- await db.collection("items").doc(id).update({qty:i.qty-qty});
- await db.collection("sales").add({name:i.name,qty,amount:i.sell*qty,profit:(i.sell-i.buy)*qty,debt,customer,created:Date.now()});
- alert("Sold "+qty+" x "+i.name);}
+let saved=localStorage.getItem("agroUser");if(saved)showUser(JSON.parse(saved));
+$("authForm").onsubmit=async e=>{e.preventDefault();let email=$("aEmail").value.trim(),pass=$("aPass").value;
+try{if(isSignUp){if(!$("aName").value||!$("aTel").value)return alert("Enter Names and Tel number");let u={name:$("aName").value,tel:$("aTel").value,email,password:pass,created:Date.now()};await db.collection("users").add(u);showUser(u);}
+else{let s=await db.collection("users").where("email","==",email).where("password","==",pass).get();if(s.empty)return alert("Wrong email or password");showUser(s.docs[0].data());}}catch(err){alert(err.message)}};
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));let n=$('nav-'+(id=='edit'?'stock':id));if(n)n.classList.add('on');window.scrollTo(0,0)}
+let items=[],editId=null;
+function renderStock(){let q=($("search").value||"").toLowerCase();let list=items.filter(i=>i.name.toLowerCase().includes(q)||(i.category||"").toLowerCase().includes(q));
+$("stockList").innerHTML=list.length?list.map(i=>`<div class="row"><span><b>${i.name}</b><br>${i.category||""}<br>${i.qty} x ${fmt(i.sell)}${i.expiry?"<br>Expiry: "+i.expiry:""}</span><span><button onclick="sellItem('${i.id}')">Sell</button><br><button class="edit" onclick="restock('${i.id}')">Restock</button><br><button class="edit" onclick="editItem('${i.id}')">Edit</button></span></div>`).join(""):"No item found";}
+db.collection("items").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));
+$("itemsCount").textContent=items.length;$("stockValue").textContent=fmt(items.reduce((a,i)=>a+i.qty*i.buy,0));
+let low=items.filter(i=>i.qty<=5);$("low").innerHTML=low.length?low.map(i=>`<div class="row"><span>${i.name}</span><b>${i.qty} left</b></div>`).join(""):"All good";
+let soon=items.filter(i=>i.expiry&&(new Date(i.expiry)-new Date())<30*24*60*60*1000);
+$("expiryBox").innerHTML=soon.length?soon.map(i=>`<div class="row"><span>${i.name}</span><span class="red">${i.expiry}</span></div>`).join(""):"No expiry soon";
+renderStock();},e=>alert(e.message));
+db.collection("sales").onSnapshot(s=>{let today=new Date().toDateString(),total=0,profit=0,debt=0,html="";
+s.forEach(d=>{let x=d.data();if(new Date(x.created).toDateString()==today){total+=x.amount;profit+=x.profit||0;}if(x.debt)debt+=x.amount;
+html+=`<div class="row"><span><b>${x.name}</b> x${x.qty||1}${x.customer?"<br>Debt: "+x.customer:""}<br>Profit: ${fmt(x.profit||0)}</span><span><b>${fmt(x.amount)}</b>${x.debt?`<br><button onclick="payDebt('${d.id}')">Paid</button>`:""}</span></div>`});
+$("salesToday").textContent=fmt(total);$("profitToday").textContent=fmt(profit);$("debts").textContent=fmt(debt);$("salesList").innerHTML=html||"No sales yet";});
+async function payDebt(id){if(!confirm("Customer has paid this debt?"))return;await db.collection("sales").doc(id).update({debt:false});alert("Debt paid");}
+async function restock(id){let i=items.find(x=>x.id==id);let add=+prompt("Add quantity to "+i.name+"? Now: "+i.qty);if(!add||add<1)return;await db.collection("items").doc(id).update({qty:i.qty+add});alert("Restocked. Now "+(i.qty+add));}
+$("f").onsubmit=async e=>{e.preventDefault();try{await db.collection("items").add({name:$("itemName").value,category:$("category").value,qty:+$("qty").value,buy:+$("buy").value,sell:+$("sell").value,expiry:$("expiry").value,created:Date.now()});$("f").reset();alert("Stock saved");go('stock');}catch(err){alert(err.message)}};
+function editItem(id){let i=items.find(x=>x.id==id);editId=id;$("eName").value=i.name||"";$("eCategory").value=i.category||"";$("eQty").value=i.qty;$("eBuy").value=i.buy;$("eSell").value=i.sell;$("eExpiry").value=i.expiry||"";go('edit')}
+$("ef").onsubmit=async e=>{e.preventDefault();await db.collection("items").doc(editId).update({name:$("eName").value,category:$("eCategory").value,qty:+$("eQty").value,buy:+$("eBuy").value,sell:+$("eSell").value,expiry:$("eExpiry").value});alert("Saved");go('stock')};
+async function deleteItem(){if(!confirm("Delete this item?"))return;await db.collection("items").doc(editId).delete();go('stock')}
+async function sellItem(id){let i=items.find(x=>x.id==id);let qty=+prompt("Quantity to sell? Stock: "+i.qty,"1");if(!qty||qty<1)return;if(qty>i.qty)return alert("Not enough stock");
+let debt=confirm("Is this a debt? OK = Debt, Cancel = Cash paid");let customer="";if(debt){customer=prompt("Customer name for debt");if(!customer)return;}
+await db.collection("items").doc(id).update({qty:i.qty-qty});
+await db.collection("sales").add({name:i.name,qty,amount:i.sell*qty,profit:(i.sell-i.buy)*qty,debt,customer,created:Date.now()});alert("Sold "+qty+" x "+i.name);}
 </script></body></html>
