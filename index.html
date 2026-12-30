@@ -29,7 +29,7 @@ nav button{background:none;color:#333;width:auto;padding:10px 14px}nav button.on
 <div id="stock" class="page"><h2>Stock</h2><div class="box" id="stockList">Loading...</div></div>
 <div id="add" class="page"><h2>Add Item</h2>
 <form class="box" id="f">
-<input id="name" placeholder="Item name e.g. Maize Seeds" required>
+<input id="itemName" placeholder="Item name e.g. Maize Seeds" required>
 <input id="qty" type="number" placeholder="Quantity" required>
 <input id="buy" type="number" placeholder="Buying price UGX" required>
 <input id="sell" type="number" placeholder="Selling price UGX" required>
@@ -47,27 +47,29 @@ nav button{background:none;color:#333;width:auto;padding:10px 14px}nav button.on
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyBsyWRIlt5G4xORvxyF11gK2fXIj5ByAFA",authDomain:"my-shop-420e9.firebaseapp.com",projectId:"my-shop-420e9",storageBucket:"my-shop-420e9.firebasestorage.app",messagingSenderId:"145493600790",appId:"1:145493600790:web:2f6319320e1ef43c8c2337"});
-const db=firebase.firestore(), fmt=n=>"UGX "+Number(n||0).toLocaleString();
-function go(id,b){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+const db=firebase.firestore(), fmt=n=>"UGX "+Number(n||0).toLocaleString(), $=id=>document.getElementById(id);
+function go(id,b){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
 let items=[];
 db.collection("items").onSnapshot(s=>{
  items=s.docs.map(d=>({id:d.id,...d.data()}));
- itemsCount.textContent=items.length;
- stockValue.textContent=fmt(items.reduce((a,i)=>a+i.qty*i.buy,0));
+ $("itemsCount").textContent=items.length;
+ $("stockValue").textContent=fmt(items.reduce((a,i)=>a+i.qty*i.buy,0));
  let lowItems=items.filter(i=>i.qty<=5);
- low.innerHTML=lowItems.length?lowItems.map(i=>`<div class="row"><span>${i.name}</span><b>${i.qty} left</b></div>`).join(""):"All good";
- stockList.innerHTML=items.length?items.map(i=>`<div class="row"><span><b>${i.name}</b><br>${i.qty} x ${fmt(i.sell)}</span><button style="width:auto" onclick="sellItem('${i.id}')">Sell 1</button></div>`).join(""):"No items yet. Tap Add";
-});
+ $("low").innerHTML=lowItems.length?lowItems.map(i=>`<div class="row"><span>${i.name}</span><b>${i.qty} left</b></div>`).join(""):"All good";
+ $("stockList").innerHTML=items.length?items.map(i=>`<div class="row"><span><b>${i.name}</b><br>${i.qty} x ${fmt(i.sell)}</span><button style="width:auto" onclick="sellItem('${i.id}')">Sell 1</button></div>`).join(""):"No items yet. Tap Add";
+},e=>alert(e.message));
 db.collection("sales").onSnapshot(s=>{
  let today=new Date().toDateString(), total=0, debt=0, html="";
  s.forEach(d=>{let x=d.data(); if(new Date(x.created).toDateString()==today) total+=x.amount; if(x.debt) debt+=x.amount;
  html+=`<div class="row"><span>${x.name}</span><b>${fmt(x.amount)}</b></div>`});
- salesToday.textContent=fmt(total); debts.textContent=fmt(debt);
- salesList.innerHTML=html||"No sales yet";
+ $("salesToday").textContent=fmt(total); $("debts").textContent=fmt(debt);
+ $("salesList").innerHTML=html||"No sales yet";
 });
-f.onsubmit=async e=>{e.preventDefault();
- await db.collection("items").add({name:name.value,qty:+qty.value,buy:+buy.value,sell:+sell.value,created:Date.now()});
- f.reset();alert("Item saved")};
+$("f").onsubmit=async e=>{e.preventDefault();
+ try{
+ await db.collection("items").add({name:$("itemName").value,qty:+$("qty").value,buy:+$("buy").value,sell:+$("sell").value,created:Date.now()});
+ $("f").reset();alert("Item saved");
+ }catch(err){alert(err.message)}};
 async function sellItem(id){let i=items.find(x=>x.id==id); if(i.qty<1)return alert("Out of stock");
  let debt=confirm("Is this a debt? OK = Debt, Cancel = Cash paid");
  await db.collection("items").doc(id).update({qty:i.qty-1});
