@@ -33,5 +33,6 @@ return t===word||t==="+ "+word||t==="+"+word;
 }).sort((a,b)=>a.textContent.length-b.textContent.length)[0];
 if(found)found.click();
 }
-</script>
-</body></html>
+document.querySelector("nav").style.display="none";
+setInterval(()=>{try{let t=document.getElementById("app").contentDocument.body.innerText;document.querySelector("nav").style.display=t.includes("Sign in to continue")?"none":"flex"}catch(e){}},500);
+</script></body></html>
