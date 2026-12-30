@@ -13,7 +13,7 @@ h2{padding:0 14px}.box{background:#fff;margin:14px;padding:16px;border-radius:16
 input{width:100%;padding:12px;margin:6px 0;box-sizing:border-box;border:1px solid #ddd;border-radius:10px}
 button{background:#064e2b;color:#fff;border:0;padding:12px;border-radius:10px;width:100%;font-weight:bold}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #ddd}
-nav button{background:none;color:#333;width:auto}nav button.on{background:#064e2b;color:#fff;border-radius:14px}
+nav button{background:none;color:#333;width:auto;padding:10px 14px}nav button.on{background:#064e2b;color:#fff;border-radius:14px}
 .page{display:none}.page.on{display:block}.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}
 </style></head><body>
 <div id="home" class="page on">
@@ -33,15 +33,15 @@ nav button{background:none;color:#333;width:auto}nav button.on{background:#064e2
 <input id="qty" type="number" placeholder="Quantity" required>
 <input id="buy" type="number" placeholder="Buying price UGX" required>
 <input id="sell" type="number" placeholder="Selling price UGX" required>
-<button>+ Add Item</button></form></div>
+<button>Add Item</button></form></div>
 <div id="sales" class="page"><h2>Sales</h2><div class="box" id="salesList">No sales yet</div></div>
 <div id="account" class="page"><h2>Account</h2><div class="box"><b>Aliug14</b><p>AGRO-1234</p><p>Active until Fri Dec 31 2027</p></div></div>
 <nav>
-<button class="on" onclick="go('home',this)">🏠<br>Home</button>
-<button onclick="go('stock',this)">📦<br>Stock</button>
-<button onclick="go('add',this)">⊕<br>Add</button>
-<button onclick="go('sales',this)">💵<br>Sales</button>
-<button onclick="go('account',this)">👤<br>Account</button>
+<button class="on" onclick="go('home',this)">Home</button>
+<button onclick="go('stock',this)">Stock</button>
+<button onclick="go('add',this)">Add</button>
+<button onclick="go('sales',this)">Sales</button>
+<button onclick="go('account',this)">Account</button>
 </nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -56,7 +56,7 @@ db.collection("items").onSnapshot(s=>{
  stockValue.textContent=fmt(items.reduce((a,i)=>a+i.qty*i.buy,0));
  let lowItems=items.filter(i=>i.qty<=5);
  low.innerHTML=lowItems.length?lowItems.map(i=>`<div class="row"><span>${i.name}</span><b>${i.qty} left</b></div>`).join(""):"All good";
- stockList.innerHTML=items.length?items.map(i=>`<div class="row"><span><b>${i.name}</b><br>${i.qty} x ${fmt(i.sell)}</span><button style="width:auto" onclick="sellItem('${i.id}')">Sell 1</button></div>`).join(""):"No items yet. Tap + Add";
+ stockList.innerHTML=items.length?items.map(i=>`<div class="row"><span><b>${i.name}</b><br>${i.qty} x ${fmt(i.sell)}</span><button style="width:auto" onclick="sellItem('${i.id}')">Sell 1</button></div>`).join(""):"No items yet. Tap Add";
 });
 db.collection("sales").onSnapshot(s=>{
  let today=new Date().toDateString(), total=0, debt=0, html="";
@@ -67,7 +67,7 @@ db.collection("sales").onSnapshot(s=>{
 });
 f.onsubmit=async e=>{e.preventDefault();
  await db.collection("items").add({name:name.value,qty:+qty.value,buy:+buy.value,sell:+sell.value,created:Date.now()});
- f.reset();alert("Item saved!")};
+ f.reset();alert("Item saved")};
 async function sellItem(id){let i=items.find(x=>x.id==id); if(i.qty<1)return alert("Out of stock");
  let debt=confirm("Is this a debt? OK = Debt, Cancel = Cash paid");
  await db.collection("items").doc(id).update({qty:i.qty-1});
