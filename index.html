@@ -202,4 +202,31 @@ if(d>90&&window.scrollY<=0){bar.style.top='0px';bar.textContent='Refreshing...';
 });
 })();
 </script>
+  <script>
+let salesMode='day';
+function setSalesMode(m){salesMode=m;drawSalesSummary()}
+function drawSalesSummary(){
+ let box=document.getElementById('salesSummary');
+ if(!box){box=document.createElement('div');box.id='salesSummary';let l=document.getElementById('salesList');l.parentNode.insertBefore(box,l)}
+ let now=new Date(),today=0,tp=0,month=0,year=0,groups={};
+ Object.values(salesData||{}).forEach(x=>{
+  let d=new Date(x.created||0),a=x.amount||0;
+  if(d.toDateString()===now.toDateString()){today+=a;tp+=x.profit||0}
+  if(d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear())month+=a;
+  if(d.getFullYear()===now.getFullYear())year+=a;
+  let k=salesMode==='day'?d.toDateString():salesMode==='month'?d.toLocaleString('en',{month:'short',year:'numeric'}):''+d.getFullYear();
+  groups[k]=(groups[k]||0)+a;
+ });
+ let rows=Object.entries(groups).map(([k,v])=>`<div class="card"><b>${k}</b><span style="float:right"><b>${fmt(v)}</b></span></div>`).join('');
+ box.innerHTML=`<div class="grid">
+ <div class="stat">Today<b>${fmt(today)}</b><small>Profit ${fmt(tp)}</small></div>
+ <div class="stat">This Month<b>${fmt(month)}</b></div>
+ <div class="stat">This Year<b>${fmt(year)}</b></div></div>
+ <div style="display:flex;gap:8px;margin:10px 0">
+ <button onclick="setSalesMode('day')" style="flex:1">Day</button>
+ <button onclick="setSalesMode('month')" style="flex:1">Month</button>
+ <button onclick="setSalesMode('year')" style="flex:1">Year</button></div>`+rows;
+}
+setInterval(drawSalesSummary,1000);
+</script>
 </body></html>
