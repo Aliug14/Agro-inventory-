@@ -2,6 +2,26 @@
 <html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agro</title>
+  <link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Agro Shop">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#07833d">
+  <script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+window.addEventListener('DOMContentLoaded',function(){
+var d=document.createElement('div');
+d.id='offlineMsg';
+d.textContent='No internet connection';
+d.style.cssText='display:none;position:fixed;top:0;left:0;right:0;background:#c62828;color:#fff;text-align:center;padding:12px;font-weight:bold;z-index:99999;font-family:Arial';
+document.body.appendChild(d);
+function c(){d.style.display=navigator.onLine?'none':'block';}
+window.addEventListener('online',c);
+window.addEventListener('offline',c);
+c();
+});
+</script>
 <style>
 *{box-sizing:border-box}body{font-family:Arial;margin:0;background:#f2f4ef;padding-bottom:95px;color:#111}
 .top{background:#07833d;color:#fff;padding:24px 20px 28px;border-radius:0 0 26px 26px}
