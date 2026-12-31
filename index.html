@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html><head>
+  <script>setInterval(()=>{let s=document.getElementById('salesSummary');if(!s||document.getElementById('pd'))return;let i=document.createElement('input');i.type='date';i.id='pd';i.style='width:100%;padding:12px;margin:8px 0';i.onchange=()=>{let v=i.value;s.parentNode.querySelectorAll('.card').forEach(c=>{if(!v){c.style.display='';return}let d=new Date(v+'T12:00');c.style.display=c.innerText.includes(d.toDateString())?'':'none'})};s.parentNode.insertBefore(i,s)},500)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agro</title>
   <link rel="apple-touch-icon" href="IMG_2132.jpeg">
