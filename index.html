@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html><head>
+  <script>setTimeout(()=>{for(let n=1;n<10000;n++)clearInterval(n)},2000)</script>
   <script>setInterval(()=>{document.documentElement.style.overflowX='hidden';if(document.body)document.body.style.overflowX='hidden';let i=document.getElementById('pd');if(i)i.style.cssText='display:block;width:85vw;max-width:85vw;box-sizing:border-box;padding:12px;margin:8px auto;background:white;color:black;font-size:16px'},300)</script>
   <script>setInterval(()=>{let i=document.getElementById('pd');if(i)i.style.cssText='width:calc(100% - 32px);box-sizing:border-box;padding:12px;margin:8px 16px;background:white;color:black;font-size:16px'},500)</script>
   <script>setInterval(()=>{let s=document.getElementById('salesSummary');if(!s||document.getElementById('pd'))return;let i=document.createElement('input');i.type='date';i.id='pd';i.style='width:100%;padding:12px;margin:8px 0';i.onchange=()=>{let v=i.value;s.parentNode.querySelectorAll('.card').forEach(c=>{if(!v){c.style.display='';return}let d=new Date(v+'T12:00');c.style.display=c.innerText.includes(d.toDateString())?'':'none'})};s.parentNode.insertBefore(i,s)},500)</script>
