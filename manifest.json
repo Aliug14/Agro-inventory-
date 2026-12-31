@@ -5,5 +5,5 @@
   "display": "standalone",
   "background_color": "#1a7f37",
   "theme_color": "#1a7f37",
-  "icons": []
+  "icons": [{"src": "IMG_2132.jpeg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any"}]
 }
