@@ -196,7 +196,7 @@ document.addEventListener('touchend',function(e){
 if(!pulling)return;pulling=false;
 var d=e.changedTouches[0].clientY-y;
 bar.style.top='-40px';
-if(d>90&&window.scrollY<=0){location.reload();}
+if(d>90&&window.scrollY<=0){bar.style.top='0px';bar.textContent='Refreshing...';setTimeout(function(){bar.style.top='-40px';},800);}
 });
 })();
 </script>
