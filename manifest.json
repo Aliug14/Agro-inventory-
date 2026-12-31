@@ -1,0 +1,9 @@
+{
+  "name": "Agro Shop",
+  "short_name": "Agro Shop",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1a7f37",
+  "icons": []
+}
