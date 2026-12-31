@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html><head>
+  <style>hr{display:none!important}body{margin:0!important}*{border-top:none!important}</style>
   <script>setInterval(()=>{document.querySelectorAll('*').forEach(e=>{let t=e.textContent.trim();if(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s/.test(t)&&t.includes('UGX')&&t.length<50){e.style.setProperty('font-size','13px','important');e.querySelectorAll('*').forEach(x=>x.style.setProperty('font-size','13px','important'))}})},500)</script>
   <script>setInterval(()=>{document.querySelectorAll('*').forEach(e=>{let t=e.textContent.trim();if(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) [A-Z][a-z]{2} \d+ \d{4}/.test(t)&&t.includes('UGX')&&t.length<40){e.style.setProperty('font-size','14px','important');e.querySelectorAll('*').forEach(x=>x.style.setProperty('font-size','14px','important'))}})},500)</script>
   <script>setInterval(()=>{document.querySelectorAll('*').forEach(e=>{let t=e.textContent.trim();if(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) [A-Z][a-z]{2} \d+ \d{4}$/.test(t)){e.parentElement.querySelectorAll('*').forEach(x=>x.style.setProperty('font-size','14px','important'))}})},500)</script>
