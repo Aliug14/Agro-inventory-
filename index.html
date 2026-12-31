@@ -173,4 +173,31 @@ async function sellItem(id){let i=items.find(x=>x.id==id);let qty=+prompt("Quant
 let debt=confirm("Is this a debt? OK = Debt, Cancel = Cash paid");let customer="";if(debt){customer=prompt("Customer name for debt");if(!customer)return;}
 await db.collection("items").doc(id).update({qty:i.qty-qty});
 await db.collection("sales").add({name:i.name,qty,amount:i.sell*qty,profit:(i.sell-i.buy)*qty,debt,customer,created:Date.now()});alert("Sold "+qty+" x "+i.name);}
-</script></body></html>
+</script>
+  <script>
+(function(){
+var y=0,pulling=false;
+var bar=document.createElement('div');
+bar.textContent='Pull to refresh';
+bar.style.cssText='position:fixed;top:-40px;left:0;right:0;height:40px;line-height:40px;text-align:center;background:#1a7f37;color:#fff;font-size:14px;z-index:9999;transition:top .2s';
+document.body.appendChild(bar);
+document.addEventListener('touchstart',function(e){
+if(window.scrollY<=0){y=e.touches[0].clientY;pulling=true;}
+},{passive:true});
+document.addEventListener('touchmove',function(e){
+if(!pulling)return;
+var d=e.touches[0].clientY-y;
+if(d>20&&window.scrollY<=0){
+bar.style.top='0px';
+bar.textContent=d>90?'Release to refresh':'Pull to refresh';
+}
+},{passive:true});
+document.addEventListener('touchend',function(e){
+if(!pulling)return;pulling=false;
+var d=e.changedTouches[0].clientY-y;
+bar.style.top='-40px';
+if(d>90&&window.scrollY<=0){location.reload();}
+});
+})();
+</script>
+</body></html>
