@@ -181,6 +181,7 @@ var bar=document.createElement('div');
 bar.textContent='Pull to refresh';
 bar.style.cssText='position:fixed;top:-40px;left:0;right:0;height:40px;line-height:40px;text-align:center;background:#1a7f37;color:#fff;font-size:14px;z-index:9999;transition:top .2s';
 document.body.appendChild(bar);
+  document.documentElement.style.background='#087f3f';
 document.addEventListener('touchstart',function(e){
 if(window.scrollY<=0){y=e.touches[0].clientY;pulling=true;}
 },{passive:true});
