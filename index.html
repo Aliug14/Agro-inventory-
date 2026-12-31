@@ -22,6 +22,38 @@ window.addEventListener('offline',c);
 c();
 });
 </script>
+  <script>
+window.addEventListener('DOMContentLoaded',function(){
+function addBtns(){
+if(document.getElementById('backupBox'))return;
+var btns=document.querySelectorAll('button');
+for(var i=0;i<btns.length;i++){
+if(btns[i].textContent.trim()==='Logout'){
+var box=document.createElement('div');
+box.id='backupBox';
+box.style.cssText='padding:12px 16px;display:flex;gap:10px';
+box.innerHTML='<button id="backupBtn" style="flex:1;padding:10px;border:0;border-radius:10px;background:#07833d;color:#fff;font-size:15px;font-weight:bold">Backup</button><button id="restoreBtn" style="flex:1;padding:10px;border:2px solid #07833d;border-radius:10px;background:#fff;color:#07833d;font-size:15px;font-weight:bold">Restore</button><input type="file" id="restoreFile" accept=".json" style="display:none">';
+btns[i].parentNode.insertBefore(box,btns[i].nextSibling);
+var bb=document.getElementById('backupBtn');
+function upd(){bb.style.background=navigator.onLine?'#07833d':'#999';bb.textContent=navigator.onLine?'Backup':'No Internet';}
+window.addEventListener('online',upd);window.addEventListener('offline',upd);upd();
+bb.onclick=async function(){
+if(!navigator.onLine){alert('No internet connection');return;}
+var data={};for(var k=0;k<localStorage.length;k++){var key=localStorage.key(k);data[key]=localStorage.getItem(key);}
+var file=new File([JSON.stringify(data)],'agro-backup.json',{type:'application/json'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Agro Backup'});}
+else{var a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='agro-backup.json';a.click();}
+};
+var rf=document.getElementById('restoreFile');
+document.getElementById('restoreBtn').onclick=function(){rf.click();};
+rf.onchange=function(){var f=rf.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var data=JSON.parse(r.result);for(var key in data){localStorage.setItem(key,data[key]);}alert('Backup restored');location.reload();}catch(e){alert('Wrong backup file');}};r.readAsText(f);};
+break;
+}
+}
+}
+addBtns();new MutationObserver(addBtns).observe(document.body,{childList:true,subtree:true});
+});
+</script>
 <style>
 *{box-sizing:border-box}body{font-family:Arial;margin:0;background:#f2f4ef;padding-bottom:95px;color:#111}
 .top{background:#07833d;color:#fff;padding:24px 20px 28px;border-radius:0 0 26px 26px}
